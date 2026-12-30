@@ -1,4 +1,4 @@
-import { PAGE_META } from "./Sidebar";
+import { PAGE_META } from "../data/pageMeta";
 
 export default function Topbar({ activePage, profile, onMenuToggle, onReset }) {
   const { title, sub } = PAGE_META[activePage] || PAGE_META.dashboard;
