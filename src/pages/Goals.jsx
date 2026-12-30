@@ -13,6 +13,7 @@ export default function Goals({ profile }) {
   const [goals, setGoals] = useState(DEFAULT_GOALS);
   const [showAdd, setShowAdd] = useState(false);
   const [newGoal, setNewGoal] = useState({ name:"", target:"", saved:"", icon:"🎯", deadline:"" });
+  const [now] = useState(() => Date.now());
   const set = (k,v) => setNewGoal(g => ({...g,[k]:v}));
 
   const addGoal = () => {
@@ -28,7 +29,6 @@ export default function Goals({ profile }) {
 
   const income  = Number(profile?.monthlyIncome||0);
   const sGoal   = Number(profile?.savingsGoal||20);
-  const efTarget = Number(profile?.emergencyFund||0) || income * 6;
 
   return (
     <div style={{ display:"flex", flexDirection:"column", gap:20 }}>
@@ -53,7 +53,7 @@ export default function Goals({ profile }) {
         {goals.map((g, i) => {
           const pct = Math.min(Math.round(g.saved/g.target*100), 100);
           const done = g.saved >= g.target;
-          const daysLeft = g.deadline ? Math.max(0, Math.ceil((new Date(g.deadline)-Date.now())/(1000*60*60*24))) : null;
+          const daysLeft = g.deadline ? Math.max(0, Math.ceil((new Date(g.deadline)-now)/(1000*60*60*24))) : null;
           return (
             <div key={g.id} className="glass animate-fadeUp" style={{ padding:20, animationDelay:`${i*0.08}s`, opacity:0, position:"relative", overflow:"hidden" }}>
               {done && (
