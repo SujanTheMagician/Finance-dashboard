@@ -1,14 +1,23 @@
-import { useState, useEffect } from "react";
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
+import { useState } from "react";
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import { CAT_META, CHART_COLORS, MONTHLY_HISTORY, fmt } from "../data/mockData";
 import AddTransactionModal from "../components/AddTransactionModal";
 
-export default function Dashboard({ profile, transactions, addTransaction, deleteTransaction }) {
-  const [showModal, setShowModal] = useState(false);
-  const [animKey, setAnimKey] = useState(0);
-  const sym = profile?.currency?.split(" ")[0] || "₹";
+function DashboardTooltip({ active, payload, label, sym }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div style={{ background:"var(--bg-card2)", border:"1px solid var(--border)", borderRadius:10, padding:"10px 14px", fontSize:12 }}>
+      <div style={{ color:"var(--text-muted)", marginBottom:6 }}>{label}</div>
+      {payload.map((p,i) => (
+        <div key={i} style={{ color:p.color, marginBottom:2 }}>{p.name}: {fmt(p.value, sym)}</div>
+      ))}
+    </div>
+  );
+}
 
-  useEffect(() => { setAnimKey(k => k + 1); }, [transactions]);
+export default function Dashboard({ profile, transactions, addTransaction }) {
+  const [showModal, setShowModal] = useState(false);
+  const sym = profile?.currency?.split(" ")[0] || "₹";
 
   const income  = transactions.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
   const expense = transactions.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
@@ -31,20 +40,8 @@ export default function Dashboard({ profile, transactions, addTransaction, delet
 
   const recent = [...transactions].sort((a,b) => new Date(b.date)-new Date(a.date)).slice(0,6);
 
-  const CustomTooltip = ({ active, payload, label }) => {
-    if (!active || !payload?.length) return null;
-    return (
-      <div style={{ background:"var(--bg-card2)", border:"1px solid var(--border)", borderRadius:10, padding:"10px 14px", fontSize:12 }}>
-        <div style={{ color:"var(--text-muted)", marginBottom:6 }}>{label}</div>
-        {payload.map((p,i) => (
-          <div key={i} style={{ color:p.color, marginBottom:2 }}>{p.name}: {fmt(p.value, sym)}</div>
-        ))}
-      </div>
-    );
-  };
-
   return (
-    <div key={animKey} style={{ display:"flex", flexDirection:"column", gap:20 }}>
+    <div key={transactions.length} style={{ display:"flex", flexDirection:"column", gap:20 }}>
 
       {/* KPI Row */}
       <div className="kpi-grid">
@@ -92,7 +89,7 @@ export default function Dashboard({ profile, transactions, addTransaction, delet
                 </defs>
                 <XAxis dataKey="month" tick={{ fill:"#475569", fontSize:11 }} axisLine={false} tickLine={false} />
                 <YAxis tickFormatter={v => `${sym}${(v/1000).toFixed(0)}k`} tick={{ fill:"#475569", fontSize:11 }} axisLine={false} tickLine={false} width={52} />
-                <Tooltip content={<CustomTooltip />} />
+                <Tooltip content={<DashboardTooltip sym={sym} />} />
                 <Area type="monotone" dataKey="income" name="Income" stroke="#10b981" strokeWidth={2} fill="url(#incGrad)" dot={{ r:3, fill:"#10b981" }} />
                 <Area type="monotone" dataKey="expense" name="Expenses" stroke="#ef4444" strokeWidth={2} fill="url(#expGrad)" dot={{ r:3, fill:"#ef4444" }} />
               </AreaChart>
