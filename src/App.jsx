@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Splash from "./pages/Splash";
 import Onboarding from "./pages/Onboarding";
 import Dashboard from "./pages/Dashboard";
@@ -11,22 +11,30 @@ import Sidebar from "./components/Sidebar";
 import Topbar from "./components/Topbar";
 import "./index.css";
 
-export default function App() {
-  const [screen, setScreen] = useState("splash");
-  const [profile, setProfile] = useState(null);
-  const [transactions, setTransactions] = useState([]);
-  const [activePage, setActivePage] = useState("dashboard");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  useEffect(() => {
+function loadInitialState() {
+  try {
     const saved = localStorage.getItem("fo_profile");
     const savedTx = localStorage.getItem("fo_transactions");
     if (saved) {
-      setProfile(JSON.parse(saved));
-      setTransactions(savedTx ? JSON.parse(savedTx) : defaultTransactions());
-      setScreen("app");
+      return {
+        screen: "app",
+        profile: JSON.parse(saved),
+        transactions: savedTx ? JSON.parse(savedTx) : defaultTransactions(),
+      };
     }
-  }, []);
+  } catch {
+    // Fallback to splash if storage is unavailable or corrupt
+  }
+  return { screen: "splash", profile: null, transactions: [] };
+}
+
+export default function App() {
+  const [initial] = useState(loadInitialState);
+  const [screen, setScreen] = useState(initial.screen);
+  const [profile, setProfile] = useState(initial.profile);
+  const [transactions, setTransactions] = useState(initial.transactions);
+  const [activePage, setActivePage] = useState("dashboard");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const handleOnboardingComplete = (data) => {
     const tx = defaultTransactions();

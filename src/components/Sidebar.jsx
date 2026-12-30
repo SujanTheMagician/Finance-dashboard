@@ -7,16 +7,6 @@ const navItems = [
   { id: "portfolio",    icon: "🧑‍💻", label: "About Me" },
 ];
 
-// Update PAGE_TITLES in Topbar too
-export const PAGE_META = {
-  dashboard:    { title: "Dashboard",    sub: "Your financial overview" },
-  transactions: { title: "Transactions", sub: "All income & expense records" },
-  analytics:    { title: "Analytics",    sub: "Trends & spending insights" },
-  budgets:      { title: "Budgets",      sub: "Monthly budget tracker" },
-  goals:        { title: "Goals",        sub: "Financial milestones" },
-  portfolio:    { title: "About Me",     sub: "Sujan Anandh S I — Portfolio" },
-};
-
 export default function Sidebar({ activePage, setActivePage, profile, mobileOpen, onClose }) {
   const initials = profile?.name
     ? profile.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()

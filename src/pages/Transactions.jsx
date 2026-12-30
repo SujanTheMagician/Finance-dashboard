@@ -73,7 +73,7 @@ export default function Transactions({ profile, transactions, addTransaction, de
             <tbody>
               {filtered.length === 0 ? (
                 <tr><td colSpan={6} style={{ textAlign:"center", padding:40, color:"var(--text-muted)", fontSize:13 }}>No transactions match your filters</td></tr>
-              ) : filtered.map((t, i) => {
+              ) : filtered.map((t) => {
                 const meta = CAT_META[t.category] || CAT_META.Misc;
                 return (
                   <tr key={t.id}
