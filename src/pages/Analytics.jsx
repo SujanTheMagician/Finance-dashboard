@@ -1,6 +1,16 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, Legend } from "recharts";
 import { CAT_META, CHART_COLORS, MONTHLY_HISTORY, fmt } from "../data/mockData";
 
+function AnalyticsTooltip({ active, payload, label, sym }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div style={{ background:"var(--bg-card2)", border:"1px solid var(--border)", borderRadius:10, padding:"10px 14px", fontSize:12 }}>
+      <div style={{ color:"var(--text-muted)", marginBottom:6 }}>{label}</div>
+      {payload.map((p,i) => <div key={i} style={{ color:p.color, marginBottom:2 }}>{p.name}: {fmt(p.value,sym)}</div>)}
+    </div>
+  );
+}
+
 export default function Analytics({ profile, transactions }) {
   const sym = profile?.currency?.split(" ")[0] || "₹";
 
@@ -22,18 +32,7 @@ export default function Analytics({ profile, transactions }) {
   // Net worth progression using MONTHLY_HISTORY
   const netData = MONTHLY_HISTORY.map(m => ({ ...m, net: m.income - m.expense, savings: Math.round((m.income - m.expense)/m.income*100) }));
 
-  const income  = transactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
   const expense = transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
-
-  const CustomTooltip = ({ active, payload, label }) => {
-    if (!active || !payload?.length) return null;
-    return (
-      <div style={{ background:"var(--bg-card2)", border:"1px solid var(--border)", borderRadius:10, padding:"10px 14px", fontSize:12 }}>
-        <div style={{ color:"var(--text-muted)", marginBottom:6 }}>{label}</div>
-        {payload.map((p,i) => <div key={i} style={{ color:p.color, marginBottom:2 }}>{p.name}: {fmt(p.value,sym)}</div>)}
-      </div>
-    );
-  };
 
   return (
     <div style={{ display:"flex", flexDirection:"column", gap:20 }}>
@@ -62,7 +61,7 @@ export default function Analytics({ profile, transactions }) {
             <BarChart data={barData} margin={{ top:5, right:5, left:0, bottom:5 }}>
               <XAxis dataKey="name" tick={{ fill:"#475569", fontSize:11 }} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={v => `${sym}${(v/1000).toFixed(0)}k`} tick={{ fill:"#475569", fontSize:11 }} axisLine={false} tickLine={false} width={52} />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip content={<AnalyticsTooltip sym={sym} />} />
               <Bar dataKey="amount" name="Amount" radius={[6,6,0,0]}
                 fill="url(#barGrad)" />
               <defs>
@@ -90,7 +89,7 @@ export default function Analytics({ profile, transactions }) {
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                   <XAxis dataKey="date" tick={{ fill:"#475569", fontSize:10 }} axisLine={false} tickLine={false} tickFormatter={d => d.slice(5)} />
                   <YAxis tickFormatter={v=>`${sym}${(v/1000).toFixed(0)}k`} tick={{ fill:"#475569", fontSize:10 }} axisLine={false} tickLine={false} width={48} />
-                  <Tooltip content={<CustomTooltip />} />
+                  <Tooltip content={<AnalyticsTooltip sym={sym} />} />
                   <Line type="monotone" dataKey="income" name="Income" stroke="#10b981" strokeWidth={2} dot={false} />
                   <Line type="monotone" dataKey="expense" name="Expense" stroke="#ef4444" strokeWidth={2} dot={false} />
                 </LineChart>
